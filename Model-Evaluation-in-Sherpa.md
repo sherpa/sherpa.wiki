@@ -35,8 +35,26 @@ If there is any need by the model to check the input grid - such as the XSPEC mo
 
 * Handle filtering
 
-To be written.
+Some models - such as convolution-style (PSF) and table models - have a `fold` method, since they
+need to know what the full grid is, even though some of the data is to be filtered out. This is similar
+to the cache issue, in that what object should be "in control" of the full evaluation. The current
+approach breaks the (implied) contract we have with model components, that they can be used with any grid
+or data set.
+
+As a "straw person" idea: the model should be supplied with enough information to know what the full grid is, and the required grid, so that it can chose what to evaluate. Some models would want to change the information sent to sub-components; for example, a convolution-style model would probably want the model it is to convolve to be evaluated on the full grid, then it can apply the convolution, and apply any filtering.
 
 * Creating model instances (e.g. table models or convolution-style models): do we need `load_XXX`?
 
-To be written.
+Rather than
+
+    >>> ui.load_psf('psf', 'psf.fits')
+    >>> ui.set_source(ui.const2d.bgnd + ui.gauss2d.src)
+    >>> ui.set_psf(psf)
+
+I would prefer to be able to use a syntax where these model components behave more like standard Sherpa
+models, so something like the following hypothetical `psf2d` model
+
+    >>> ui.set_source(ui.const2d.bgnd + ui.psf2d.psf(ui.gauss2d.src))
+    >>> psf.filename = 'psf.fits'
+
+where the syntax `psf(model)` means that the `psf` component has access to the `model` component (in this case to do a convolution). Note that the two examples are not quite the same, in that the convolution is only applied to the `src` component in the second case. This somewhat mirrors the RMF instrument model case, although there the creation of the RMF model instance is not as obvious as in this example.
