@@ -1,3 +1,5 @@
+The following discusses model evaluation in Sherpa 4.8 and some thoughts on where things could be changed. It deals with model evaluation at a lower level than provided by the UI layer (which only ever evaluates the model implicitly - be it with a call to `calc_stat` or `plot_fit`).
+
 Consider a model expression `mdl`, which may be a single component or some combination of components. Examples include:
 
 ```
@@ -28,6 +30,8 @@ There are several issues (not listed in any specific order):
 There are times when it is an optimisation to cache the model result (e.g. because in a fit all the parameters are fixed). Sherpa has support for this, but it is controlled by the model instance. However, this is probably not the correct place to do it, since it is a combination of the model parameters - which is determined by the model instance - and the grid sent to the model which determines whether the cache can be used. There currently isn't really an obvious object which has this knowledge for the general case. It could be controlled by the Sherpa dataset object, but this would need some thought to see if it is useful.
 
 There is also the possibility for different cache strategies being used.
+
+It might be interesting to try [Joblib](https://pythonhosted.org/joblib/) for its approach to memoization (but note that it is BSD licensed). 
 
 * Reduce repetition/memory use
 
